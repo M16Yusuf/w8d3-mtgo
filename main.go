@@ -1,15 +1,17 @@
 package main
 
 import (
+	"fmt"
 	"sync"
 
 	"github.com/m16yusuf/w8d3-mtgo/internals/task1"
 	"github.com/m16yusuf/w8d3-mtgo/internals/task2"
+	"github.com/m16yusuf/w8d3-mtgo/internals/task3"
 )
 
 func main() {
-	// =============================================================
-	// ======================= { TaSK 1 } ==========================
+	fmt.Println("=============================================================")
+	fmt.Println("======================= { Task 1 } ==========================")
 	var wg sync.WaitGroup
 	wg.Add(1)
 	go task1.BangunTidur(&wg)
@@ -27,8 +29,8 @@ func main() {
 	go task1.Berangkat(&wg)
 	wg.Wait()
 
-	// =============================================================
-	// ======================= { TaSK 2 } ==========================
+	fmt.Println("=============================================================")
+	fmt.Println("======================= { Task 2 } ==========================")
 	dummy := []struct {
 		Nama  string
 		Pesan string
@@ -51,4 +53,25 @@ func main() {
 	}
 	isClose <- true
 	wg2.Wait()
+
+	fmt.Println("=============================================================")
+	fmt.Println("======================= { Task 3 } ==========================")
+	antrianMicrowave := []struct {
+		Nama    string
+		Makanan string
+	}{{Nama: "Andi", Makanan: "Pop-corn"}, {Nama: "Asep", Makanan: "Salad"},
+		{Nama: "Alex", Makanan: "Ubi bakar"}, {Nama: "Andi", Makanan: "Tahu Sumedang"}}
+
+	var wg3 sync.WaitGroup
+	Antrian := make(chan struct{ Nama, Makanan string })
+	isMatiksn := make(chan bool)
+
+	wg3.Add(1)
+	go task3.Microwave(Antrian, isMatiksn, &wg3)
+
+	for _, dataAntrian := range antrianMicrowave {
+		Antrian <- dataAntrian
+	}
+	isMatiksn <- true
+	wg3.Wait()
 }
